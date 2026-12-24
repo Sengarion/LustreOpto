@@ -16,6 +16,14 @@ if (MSVC AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     message(FATAL_ERROR "On Windows, build with clang-cl: -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl")
 endif()
 
+# JUCE compiles parts of its WebP code with a pragma that adds AVX2 or SSE4.1 to every function. Before
+# Clang 21 the Windows intrinsics header doesn't compile under it (LLVM issue 95133), so C files get that
+# header first. JUCE builds its helper tool in a CMake run of its own, which reads the environment.
+if (MSVC)
+    string(APPEND CMAKE_C_FLAGS " /FIintrin.h")
+    set(ENV{CFLAGS} "$ENV{CFLAGS} /FIintrin.h")
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

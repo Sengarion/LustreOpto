@@ -40,7 +40,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build clang-15 xvfb fonts-dejavu-core libasound2-dev \
             libjack-jackd2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev \
-            libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev
+            libxcursor-dev libxext-dev libxi-dev libxinerama-dev libxrandr-dev libxrender-dev
           echo "CC=clang-15" >> "$GITHUB_ENV"
           echo "CXX=clang++-15" >> "$GITHUB_ENV"
 
@@ -69,12 +69,5 @@ jobs:
           curl -sSfL -o validator.zip "https://github.com/free-audio/clap-validator/releases/download/0.4.1/clap-validator-0.4.1-127-g152b982-${{ matrix.validator }}.zip"
           echo "${{ matrix.sum }}  validator.zip" | shasum -a 256 -c -
           curl -sSfL -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ matrix.pluginval }}.zip"
-          for file in validator.zip pluginval.zip ../out/LustreOpto-*.zip ../out/LustreOpto-*.tar.gz; do
-            if [ -f "$file" ]; then cmake -E tar xf "$file"; fi
-          done
-          clap=$(find . -type f \( -name clap-validator -o -name clap-validator.exe \) | head -1)
-          vst3=$(find . -type f \( -name pluginval -o -name pluginval.exe \) | head -1)
-          chmod +x "$clap" "$vst3"
-          run=; if [ "$RUNNER_OS" = Linux ]; then run="xvfb-run -a"; fi
-          $run "$clap" validate LustreOpto-*/LustreOpto.clap
-          $run "$vst3" --strictness-level 10 --validate-in-process --validate "$PWD"/LustreOpto-*/LustreOpto.vst3
+          cd ..
+          tools/release/validate.sh check out

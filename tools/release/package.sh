@@ -17,6 +17,7 @@ set -euo pipefail
 mkdir -p "$2"
 output=$(cd "$2" && pwd)
 temporary=${RUNNER_TEMP:-${TMPDIR:-/tmp}}
+here=$(cd "$(dirname "$0")" && pwd)
 options=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DLUSTREOPTO_BUILD_TOOLS=OFF)
 display=()
 exe=
@@ -55,13 +56,13 @@ if [ $platform = Linux-x86_64 ]; then archive="$name.tar.gz"; fi
 [ ! -e "$output/$archive" ] || { echo "$output/$archive exists already"; exit 1; }
 if [ $platform = macOS-universal ]; then export HOME="$work/home"; mkdir -p "$HOME"; fi
 
-{ cmake -S "$work/source" -B "$work/build" "${options[@]}" && cmake --build "$work/build"; } > "$work/log" 2>&1 \
-    || { grep -E "error|FAILED" "$work/log" | head -40; tail -40 "$work/log"; exit 1; }
+{ cmake -S "$work/source" -B "$work/build" "${options[@]}" && cmake --build "$work/build" -- -k 0; } > "$work/log" 2>&1 \
+    || { "$here/ci_error.sh" "Build failed" "$work/log"; exit 1; }
 
 # ${display[@]+...}: macOS's bash 3.2 calls an empty array unset.
 on_display() { ${display[@]+"${display[@]}"} "$@"; }
 on_display ctest --test-dir "$work/build" -j4 --output-on-failure > "$work/tests" 2>&1 \
-    || { grep -vE "Passed|Start " "$work/tests" | tail -80; exit 1; }
+    || { "$here/ci_error.sh" "Tests failed" "$work/tests"; exit 1; }
 grep "tests passed" "$work/tests"
 if [ $platform = macOS-universal ] && [ "$(uname -m)" = arm64 ] && arch -x86_64 /usr/bin/true 2>/dev/null; then
     for suite in LustreOptoDSPTests LustreOptoTests; do
