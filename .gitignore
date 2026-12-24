@@ -15,3 +15,5 @@ DerivedData/
 .claude/settings.local.json
 # Blender preview renders (tools/ui/render_assets.py --preview)
 /Resources/ui/_preview/
+# Packaged downloads (tools/release/package.sh)
+/dist/

@@ -55,7 +55,36 @@ inline Pair select(Mask condition, Pair a, Pair b) noexcept
 
 inline Pair larger(Pair a, Pair b) noexcept { return a < b ? b : a; }
 inline Pair smaller(Pair a, Pair b) noexcept { return b < a ? b : a; }
-inline Pair squareRoot(Pair x) noexcept { return __builtin_elementwise_sqrt(x); }
+
+// Compilers before Clang 17 (and 21 for the clamp) lack these builtins; the plain forms give the same
+// results.
+#if defined(__has_builtin) && !defined(LUSTREOPTO_PLAIN_VECTORS)
+#if __has_builtin(__builtin_elementwise_sqrt)
+#define LUSTREOPTO_HAS_VECTOR_SQRT 1
+#endif
+#if __has_builtin(__builtin_elementwise_minnum) && __has_builtin(__builtin_elementwise_maxnum)
+#define LUSTREOPTO_HAS_VECTOR_MINNUM 1
+#endif
+#endif
+
+inline Pair squareRoot(Pair x) noexcept
+{
+#if LUSTREOPTO_HAS_VECTOR_SQRT
+    return __builtin_elementwise_sqrt(x);
+#else
+    return Pair{std::sqrt(x[0]), std::sqrt(x[1])};
+#endif
+}
+
+/** x limited to 0...highest; a NaN gives 0. */
+inline Pair clampFromZero(Pair x, double highest) noexcept
+{
+#if LUSTREOPTO_HAS_VECTOR_MINNUM
+    return __builtin_elementwise_minnum(__builtin_elementwise_maxnum(x, Pair{}), splat<Pair>(highest));
+#else
+    return smaller(select(x > Pair{}, x, Pair{}), splat<Pair>(highest));
+#endif
+}
 
 /** log2 of normal positive values: exponent + (2 / ln 2) atanh((m - 1) / (m + 1)), m in
     [sqrt(1/2), sqrt(2)). */

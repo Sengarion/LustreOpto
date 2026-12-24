@@ -1,6 +1,7 @@
 # LustreOpto
 
 A free, open-source optical compressor for macOS (VST3 and CLAP), inspired by a classic Danish tube opto compressor.
+Windows and Linux versions are in preparation.
 
 - **Opto compression fitted to measurements.** The threshold curve and the timing are fitted to public recordings of a real unit.
 - **Tube and transformer colour** from circuit models, with 2x, 4x or 8x oversampling.
@@ -13,12 +14,18 @@ A free, open-source optical compressor for macOS (VST3 and CLAP), inspired by a 
 
 ## Requirements
 
-- An Apple Silicon Mac with macOS 26 or later
+- **macOS:** 12 or later, Apple Silicon or Intel
+- **Windows and Linux (in preparation):** 64-bit Windows 10 or later; x86-64 Linux with glibc 2.35 or later, as in Ubuntu 22.04
 - A host that loads VST3 or CLAP plugins (developed for REAPER)
+
+LustreOpto is developed and used on an Apple Silicon Mac. The other versions are built and tested
+automatically, but have had little or no use in real projects. Reports are welcome under Issues.
 
 ## Build and install
 
-You need Xcode, CMake 3.22 or later, and Ninja. The first configure downloads JUCE, the CLAP wrapper and Catch2.
+You need CMake 3.22 or later, Ninja and Clang (macOS: Xcode; Windows: Visual Studio with clang-cl). The first configure downloads JUCE,
+the CLAP wrapper and Catch2. On Linux, first install the packages listed in
+[.github/workflows/build.yml](.github/workflows/build.yml).
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -28,8 +35,12 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-The build also installs the plugins for your user, replacing any LustreOpto already there:
-`~/Library/Audio/Plug-Ins/VST3/LustreOpto.vst3` and `~/Library/Audio/Plug-Ins/CLAP/LustreOpto.clap`.
+- **macOS:** builds for Apple Silicon and macOS 26. For other Macs, add `"-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0`. The build also installs the plugins for your user, replacing any LustreOpto already there, in
+  `~/Library/Audio/Plug-Ins/VST3` and `~/Library/Audio/Plug-Ins/CLAP`.
+- **Windows:** configure in an x64 developer prompt and add `-DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl`.
+- **Linux:** add `-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++`.
+- On Windows and Linux nothing is installed: the plugins are in `build/LustreOpto_artefacts/Release`.
 
 Run the tests with:
 
@@ -37,7 +48,7 @@ Run the tests with:
 ctest --test-dir build -j8
 ```
 
-The plugins are signed ad hoc, not notarized by Apple. A copy you build yourself just works; macOS may block a copy downloaded from
+The Mac plugins are signed ad hoc, not notarized by Apple. A copy you build yourself just works; macOS may block a copy downloaded from
 elsewhere until you allow it in System Settings > Privacy & Security.
 
 ## How it works

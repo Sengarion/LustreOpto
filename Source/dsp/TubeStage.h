@@ -123,11 +123,9 @@ inline Pair TubeOperatingPoint::plateVoltsAt(Pair vgk) const noexcept
 {
     using C = TubeConstants;
 
-    // These two return the number when one side is a NaN: such a lane reads the table's start, and
-    // TubeStage puts the NaN back.
-    const Pair position = __builtin_elementwise_minnum(
-        __builtin_elementwise_maxnum((vgk - C::lutMinVgk) * C::lutStepsPerVolt, Pair{}),
-        splat<Pair>(C::lutLastPosition));
+    // A NaN lane reads the table's start, and TubeStage puts the NaN back.
+    const Pair position =
+        clampFromZero((vgk - C::lutMinVgk) * C::lutStepsPerVolt, C::lutLastPosition);
     const PairBits index = __builtin_convertvector(position, PairBits);
     const Pair frac = position - __builtin_convertvector(index, Pair);
     const auto& a = plate[static_cast<std::size_t>(index[0])];

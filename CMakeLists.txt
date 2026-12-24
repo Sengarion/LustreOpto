@@ -9,15 +9,27 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "26.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "Apple Silicon only")
 
-project(LustreOpto VERSION 0.2.0 LANGUAGES C CXX)
+project(LustreOpto VERSION 0.2.1 LANGUAGES C CXX)
+
+# The DSP uses GNU vector types, which Microsoft's own compiler lacks: use clang-cl on Windows.
+if (MSVC AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    message(FATAL_ERROR "On Windows, build with clang-cl: -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl")
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON) # Linux: the static DSP library goes into shared objects
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # no redistributable needed
 
 option(LUSTREOPTO_BUILD_STANDALONE "Build the development app" OFF)
 option(LUSTREOPTO_BUILD_TESTS "Build the Catch2 test suite" ON)
-option(LUSTREOPTO_BUILD_TOOLS "Build the dataset fitting tool (tools/fit)" ON)
+if (WIN32)
+    set(LUSTREOPTO_TOOLS_DEFAULT OFF) # tools/fit maps files the POSIX way
+else()
+    set(LUSTREOPTO_TOOLS_DEFAULT ON)
+endif()
+option(LUSTREOPTO_BUILD_TOOLS "Build the dataset fitting tool (tools/fit)" ${LUSTREOPTO_TOOLS_DEFAULT})
 
 include(FetchContent)
 
@@ -48,6 +60,13 @@ target_link_libraries(LustreOptoDSP
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
 
+# Only macOS installs the plugins after a build: Windows' VST3 folder needs administrator rights.
+if (APPLE)
+    set(LUSTREOPTO_INSTALL TRUE)
+else()
+    set(LUSTREOPTO_INSTALL FALSE)
+endif()
+
 set(LUSTREOPTO_JUCE_FORMATS VST3)
 if (LUSTREOPTO_BUILD_STANDALONE)
     list(APPEND LUSTREOPTO_JUCE_FORMATS Standalone)
@@ -66,7 +85,7 @@ juce_add_plugin(LustreOpto
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     VST3_CATEGORIES Fx Dynamics
-    COPY_PLUGIN_AFTER_BUILD TRUE)
+    COPY_PLUGIN_AFTER_BUILD ${LUSTREOPTO_INSTALL})
 
 # CLAP via the wrapper. DO_COPY FALSE: the wrapper's copy step runs before anything signs the
 # bundle, so the installed .clap would fail `codesign --verify` (DynSat docs/DECISIONS.md).
@@ -78,16 +97,18 @@ clap_juce_extensions_plugin(TARGET LustreOpto
     DO_COPY FALSE)
 
 # Ad-hoc sign the whole bundle (as JUCE does for VST3), then install it.
-set(LUSTREOPTO_CLAP_INSTALL_DIR "$ENV{HOME}/Library/Audio/Plug-Ins/CLAP")
-add_custom_command(TARGET LustreOpto_CLAP POST_BUILD
-    COMMAND xcrun codesign --force --sign - "$<TARGET_BUNDLE_DIR:LustreOpto_CLAP>"
-    COMMAND ${CMAKE_COMMAND} -E rm -rf "${LUSTREOPTO_CLAP_INSTALL_DIR}/LustreOpto.clap"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${LUSTREOPTO_CLAP_INSTALL_DIR}"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "$<TARGET_BUNDLE_DIR:LustreOpto_CLAP>"
-        "${LUSTREOPTO_CLAP_INSTALL_DIR}/LustreOpto.clap"
-    VERBATIM)
+if (APPLE)
+    set(LUSTREOPTO_CLAP_INSTALL_DIR "$ENV{HOME}/Library/Audio/Plug-Ins/CLAP")
+    add_custom_command(TARGET LustreOpto_CLAP POST_BUILD
+        COMMAND xcrun codesign --force --sign - "$<TARGET_BUNDLE_DIR:LustreOpto_CLAP>"
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "${LUSTREOPTO_CLAP_INSTALL_DIR}/LustreOpto.clap"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${LUSTREOPTO_CLAP_INSTALL_DIR}"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "$<TARGET_BUNDLE_DIR:LustreOpto_CLAP>"
+            "${LUSTREOPTO_CLAP_INSTALL_DIR}/LustreOpto.clap"
+        VERBATIM)
+endif()
 
-if (TARGET LustreOpto_Standalone)
+if (APPLE AND TARGET LustreOpto_Standalone)
     # The development app is signed locally and never installed.
     add_custom_command(TARGET LustreOpto_Standalone POST_BUILD
         COMMAND xcrun codesign --force --sign - "$<TARGET_BUNDLE_DIR:LustreOpto_Standalone>"
@@ -133,8 +154,12 @@ target_link_libraries(LustreOpto
         juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
-        juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# Elsewhere, link-time optimisation needs a matching LLVM linker and archiver.
+if (APPLE)
+    target_link_libraries(LustreOpto PUBLIC juce::juce_recommended_lto_flags)
+endif()
 
 # Dataset fitting tool (docs/RESEARCH_AND_PLAN.md §7.4): runs the plugin's own control path, so
 # no JUCE, like the DSP tests. Not installed.
