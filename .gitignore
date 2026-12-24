@@ -1,0 +1,17 @@
+# Dataset files: large, and the raw pickles are untrusted (docs/RESEARCH_AND_PLAN.md §7.3)
+/data/
+.DS_Store
+__pycache__/
+.venv/
+# Build trees
+/build*/
+/cmake-build-*/
+CMakeUserPresets.json
+*.xcodeproj/
+DerivedData/
+.idea/
+.vscode/
+*.swp
+.claude/settings.local.json
+# Blender preview renders (tools/ui/render_assets.py --preview)
+/Resources/ui/_preview/
