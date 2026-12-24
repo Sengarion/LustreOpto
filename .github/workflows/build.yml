@@ -67,7 +67,7 @@ jobs:
         run: |
           mkdir check && cd check
           curl -sSfL -o validator.zip "https://github.com/free-audio/clap-validator/releases/download/0.4.1/clap-validator-0.4.1-127-g152b982-${{ matrix.validator }}.zip"
-          echo "${{ matrix.sum }}  validator.zip" | shasum -a 256 -c -
+          [ "$(cmake -E sha256sum validator.zip | cut -d" " -f1)" = "${{ matrix.sum }}" ] || { echo "validator.zip is not the expected file"; exit 1; }
           curl -sSfL -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ matrix.pluginval }}.zip"
           cd ..
           tools/release/validate.sh check out

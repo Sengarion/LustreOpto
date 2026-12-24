@@ -132,5 +132,6 @@ case $platform in
     Linux-x86_64) tar czf "$output/$archive" "$name" ;;
 esac
 cd "$output"
-shasum -a 256 "$archive" | tee "$archive.sha256"
+# CMake's, because Git Bash on Windows has no shasum outside a login shell; tr: its line endings there.
+cmake -E sha256sum "$archive" | tr -d "\r" | tee "$archive.sha256"
 echo "built from commit $commit"
