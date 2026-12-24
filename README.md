@@ -1,7 +1,7 @@
 # LustreOpto
 
-A free, open-source optical compressor for macOS (VST3 and CLAP), inspired by a classic Danish tube opto compressor.
-Windows and Linux versions are in preparation.
+A free, open-source optical compressor for macOS, Windows and Linux (VST3 and CLAP), inspired by a classic Danish
+tube opto compressor.
 
 - **Opto compression fitted to measurements.** The threshold curve and the timing are fitted to public recordings of a real unit.
 - **Tube and transformer colour** from circuit models, with 2x, 4x or 8x oversampling.
@@ -15,7 +15,8 @@ Windows and Linux versions are in preparation.
 ## Requirements
 
 - **macOS:** 12 or later, Apple Silicon or Intel
-- **Windows and Linux (in preparation):** 64-bit Windows 10 or later; x86-64 Linux with glibc 2.35 or later, as in Ubuntu 22.04
+- **Windows:** 64-bit Windows 10 or later
+- **Linux:** x86-64 with glibc 2.35 or later, as in Ubuntu 22.04
 - A host that loads VST3 or CLAP plugins (developed for REAPER)
 
 LustreOpto is developed and used on an Apple Silicon Mac. The other versions are built and tested
