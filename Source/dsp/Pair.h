@@ -20,7 +20,11 @@
 
 namespace lustreopto::dsp
 {
-/** Two doubles: lane 0 is the left (or mid, or mono) channel, lane 1 the right (or side). */
+/** Two doubles: lane 0 is the left (or mid, or mono) channel, lane 1 the right (or side).
+
+    In a std::array, write alignas(Pair) on the array, or on the class it holds: Microsoft's library
+    declares its templates under #pragma pack(8), which otherwise leaves the array 8-byte aligned,
+    while the code reads 16 aligned bytes. That crashed on Windows (DECISIONS 2026-12-24). */
 using Pair = double __attribute__((vector_size(16)));
 using PairBits = std::int64_t __attribute__((vector_size(16)));
 

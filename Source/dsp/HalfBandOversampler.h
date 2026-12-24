@@ -121,7 +121,7 @@ private:
 
         for (; i + batch <= count; i += batch)
         {
-            std::array<Lanes, batch / lanes> sum{};
+            alignas(Lanes) std::array<Lanes, batch / lanes> sum{}; // see Pair.h
             const float* first = line + i;
             const float* last = line + i + numTaps - 1;
 

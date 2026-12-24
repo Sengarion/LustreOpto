@@ -764,8 +764,8 @@ void LustreOptoAudioProcessor::processPipeline(int numMain, int numKey, int numS
     // One stage at a time over a few base-rate samples, both channels together. Gain, Heat,
     // Tolerance and Drive's compensation hold for one base-rate sample.
     constexpr int maxBase = 32;
-    std::array<dsp::Pair, static_cast<std::size_t>(maxBase) << (numPipelines - 1)> signal, volts,
-        linearVolts, key, gains;
+    alignas(dsp::Pair) std::array<dsp::Pair, static_cast<std::size_t>(maxBase) << (numPipelines - 1)>
+        signal, volts, linearVolts, key, gains;
 
     for (int start = 0; start < numSamples;)
     {

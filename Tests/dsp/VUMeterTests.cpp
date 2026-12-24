@@ -180,7 +180,7 @@ std::size_t samplesFor(double seconds, double sampleRate)
 //==============================================================================
 // 1. Constants
 
-TEST_CASE("CLAUDE.md §8 constants: zeta = 0.81272 +-5e-6 and omegaN = 13.5119 rad/s +-5e-5 at "
+TEST_CASE("CLAUDE.md sec. 8 constants: zeta = 0.81272 +-5e-6 and omegaN = 13.5119 rad/s +-5e-5 at "
           "44.1/48/96 kHz",
           "[dsp][vu]")
 {
@@ -222,7 +222,7 @@ TEST_CASE("CLAUDE.md §8 constants: zeta = 0.81272 +-5e-6 and omegaN = 13.5119 r
     }
 }
 
-TEST_CASE("CLAUDE.md §8 theory: the meter's zeta overshoots 1.25 % (+-1e-6) and its omegaN first "
+TEST_CASE("CLAUDE.md sec. 8 theory: the meter's zeta overshoots 1.25 % (+-1e-6) and its omegaN first "
           "reaches 0.99 at 0.300 s (+-1e-6 s)",
           "[dsp][vu]")
 {
@@ -274,7 +274,7 @@ TEST_CASE("CLAUDE.md §8 theory: the meter's zeta overshoots 1.25 % (+-1e-6) and
 //==============================================================================
 // 2. Exact discretisation
 
-TEST_CASE("CLAUDE.md §8 discretisation: constant input gives u * analog step(t) at every sample "
+TEST_CASE("CLAUDE.md sec. 8 discretisation: constant input gives u * analog step(t) at every sample "
           "instant over 2 s (1e-12 u at 44.1 kHz, rounding-model bound at 192 kHz, both signs)",
           "[dsp][vu]")
 {
@@ -465,7 +465,7 @@ BurstMeasurement measureBurst(double rate, double peakDbfs)
 }
 } // namespace
 
-TEST_CASE("CLAUDE.md §9.8 ballistics: 1 kHz burst gives 99 % at 300 +-5 ms, overshoot 1.0-1.5 %, "
+TEST_CASE("CLAUDE.md sec. 9.8 ballistics: 1 kHz burst gives 99 % at 300 +-5 ms, overshoot 1.0-1.5 %, "
           "fall to 1 % within 300 +-5 ms, level never below 0",
           "[dsp][vu][spec9]")
 {
@@ -510,7 +510,7 @@ TEST_CASE("CLAUDE.md §9.8 ballistics: 1 kHz burst gives 99 % at 300 +-5 ms, ove
 //==============================================================================
 // 4. Calibration
 
-TEST_CASE("CLAUDE.md §9.8 calibration: a sine at -18 dBFS RMS reads 0.0 +-0.1 VU at 100 Hz, 1 kHz "
+TEST_CASE("CLAUDE.md sec. 9.8 calibration: a sine at -18 dBFS RMS reads 0.0 +-0.1 VU at 100 Hz, 1 kHz "
           "and 5 kHz",
           "[dsp][vu][spec9]")
 {
@@ -558,7 +558,7 @@ TEST_CASE("CLAUDE.md §9.8 calibration: a sine at -18 dBFS RMS reads 0.0 +-0.1 V
 //==============================================================================
 // 5. Silence
 
-TEST_CASE("CLAUDE.md §8 silence: a fresh meter reads exactly floorDbfs; 10 s of silence after a "
+TEST_CASE("CLAUDE.md sec. 8 silence: a fresh meter reads exactly floorDbfs; 10 s of silence after a "
           "loud sine leaves the level exactly 0.0",
           "[dsp][vu]")
 {

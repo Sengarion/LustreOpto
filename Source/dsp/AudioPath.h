@@ -96,7 +96,7 @@ struct AudioPathConstants
     static constexpr double ecc83GridPerVolt = 0.0042;
 
     /** Push-pull output stage: soft odd curve at this many volts (THD = A^2 / 8 with A = peak /
-        pushPullVolts): 0.8 % at the spec's +26 dBu maximum output (27.5 V peak), 0.16 % at
+        pushPullVolts): 0.5 % at the spec's +26 dBu maximum output (21.9 V peak), 0.16 % at
         +21 dBu. */
     static constexpr double pushPullVolts = 109.0;
 

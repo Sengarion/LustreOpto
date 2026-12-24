@@ -184,7 +184,7 @@ public:
     }
 
 private:
-    struct Pipeline
+    struct alignas(lustreopto::dsp::Pair) Pipeline // see Pair.h
     {
         lustreopto::dsp::HalfBandOversampler main, key;
         lustreopto::dsp::HalfBandOversampler analysis; ///< the residual's; only ever goes down
@@ -292,3 +292,6 @@ private:
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LustreOptoAudioProcessor)
 };
+
+// The pipelines hold Pairs: with less alignment the plugin crashes on Windows (Pair.h).
+static_assert(alignof(LustreOptoAudioProcessor) >= alignof(lustreopto::dsp::Pair));
