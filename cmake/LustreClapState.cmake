@@ -25,10 +25,19 @@ function(lustre_opto_clap_state_adapter)
         message(FATAL_ERROR "CLAP state loader changed. Review cmake/LustreClapState.cmake.")
     endif()
 
+    # After the wrapper's own includes: it first asks JUCE for the X11 headers it needs on Linux.
+    # On Windows those includes define min and max as macros.
+    set(lastInclude "#include <clap-juce-extensions/clap-juce-extensions.h>\n")
+    string(REPLACE "${lastInclude}" "${lastInclude}#undef min\n#undef max\n#include <limits>\n#include \"PluginProcessor.h\"\n"
+           included "${adapted}")
+    if(included STREQUAL adapted)
+        message(FATAL_ERROR "CLAP wrapper includes changed. Review cmake/LustreClapState.cmake.")
+    endif()
+
     set(dir "${CMAKE_CURRENT_BINARY_DIR}/LustreClap")
     set(unit "clap-juce-wrapper.cpp")
     file(GENERATE OUTPUT "${dir}/${unit}"
-         CONTENT "#include <limits>\n#include \"PluginProcessor.h\"\n${adapted}")
+         CONTENT "${included}")
     if(APPLE)
         # The Objective-C++ shim includes the adjacent wrapper by filename.
         set(unit "clap-juce-mac.mm")

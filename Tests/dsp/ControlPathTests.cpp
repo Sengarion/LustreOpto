@@ -383,7 +383,8 @@ TEST_CASE("FIX./MAN.: a burst shorter than Attack releases fast, then slow",
                          end};
     };
 
-    const auto [shortBurst, end] = run(dsp::TimingMode::FixedManual, 0.005);
+    const auto [shortBurst, burstEnd] = run(dsp::TimingMode::FixedManual, 0.005);
+    const int end = burstEnd; // Clang 15 can't capture a structured binding
     const auto at = [&](const std::vector<double>& gr, double afterEnd)
     { return gr[static_cast<std::size_t>(end + samples(afterEnd))]; };
 
