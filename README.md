@@ -3,6 +3,9 @@
 A free, open-source optical compressor for macOS, Windows and Linux (VST3 and CLAP), inspired by a classic Danish
 tube opto compressor.
 
+**[Download](https://github.com/Sengarion/LustreOpto/releases)** for macOS, Windows and Linux. The
+[wiki](https://github.com/Sengarion/LustreOpto/wiki) explains the whole signal path, with the equations.
+
 - **Opto compression fitted to measurements.** The threshold curve and the timing are fitted to public recordings of a real unit.
 - **Tube and transformer colour** from circuit models, with 2x, 4x or 8x oversampling.
 - **Four timing modes:** Fixed, Manual, Fix/Man (your timing plus fast peak catching) and Fix/2A (fast peaks plus a two-stage opto
