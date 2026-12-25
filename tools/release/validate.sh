@@ -31,7 +31,7 @@ plugins=$(echo "$PWD"/LustreOpto-*/)
 display=()
 case $(uname -s) in
     Linux) display=(xvfb-run -a) ;;
-    MINGW*|MSYS*) plugins=$(cygpath -m "$plugins")/ ;;
+    MINGW*|MSYS*|CLANGARM64*) plugins=$(cygpath -m "$plugins")/ ;;
 esac
 
 check() {

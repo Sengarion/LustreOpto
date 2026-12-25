@@ -18,7 +18,8 @@ tube opto compressor.
 ## Requirements
 
 - **macOS:** 12 or later, Apple Silicon or Intel
-- **Windows:** 64-bit Windows 10 or later
+- **Windows:** 64-bit Windows 10 or later. On an ARM computer, Windows 11: the ARM64 version is for hosts that run as native ARM64
+  apps; for all other hosts, use the x64 version there too
 - **Linux:** x86-64 with glibc 2.35 or later, as in Ubuntu 22.04
 - A host that loads VST3 or CLAP plugins (developed for REAPER)
 
@@ -42,7 +43,7 @@ cmake --build build
 - **macOS:** builds for Apple Silicon and macOS 26. For other Macs, add `"-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
   -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0`. The build also installs the plugins for your user, replacing any LustreOpto already there, in
   `~/Library/Audio/Plug-Ins/VST3` and `~/Library/Audio/Plug-Ins/CLAP`.
-- **Windows:** configure in an x64 developer prompt and add `-DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl`.
+- **Windows:** configure in an x64 or, on an ARM computer, an ARM64 developer prompt, and add `-DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl`.
 - **Linux:** add `-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++`.
 - On Windows and Linux nothing is installed: the plugins are in `build/LustreOpto_artefacts/Release`.
 

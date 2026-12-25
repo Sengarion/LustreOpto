@@ -4,7 +4,7 @@
 
 # Builds the plugins from a committed copy of the source, tests them, and packs them with their
 # licences. Runs on macOS (one download for Apple Silicon and Intel, macOS 12 and later), on Linux
-# and on Windows (Git Bash, inside a Visual Studio x64 environment); see .github/workflows/build.yml.
+# and on Windows (Git Bash, inside a Visual Studio x64 or arm64 environment); see .github/workflows/build.yml.
 #
 #   tools/release/package.sh <git repository> <output folder> [<folder with fetched dependencies>]
 #
@@ -30,8 +30,9 @@ case $(uname -s) in
         platform=Linux-x86_64
         options+=(-DCMAKE_C_COMPILER="${CC:-clang}" -DCMAKE_CXX_COMPILER="${CXX:-clang++}")
         if [ -z "${DISPLAY:-}" ]; then display=(xvfb-run -a); fi ;;
-    MINGW*|MSYS*)
+    MINGW*|MSYS*|CLANGARM64*)
         platform=Windows-x64
+        if [ "${VSCMD_ARG_TGT_ARCH:-}" = arm64 ]; then platform=Windows-arm64; fi
         temporary=$(cygpath -m "$temporary")
         options+=(-DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl)
         exe=.exe ;;
@@ -95,6 +96,15 @@ LustreOpto, and scan again in your host. Do this only for a copy from the addres
    You only need the format your host uses. Create the folder if it is not there. Windows asks for
    administrator permission.
 3. Restart your host and let it scan for new plugins.' ;;
+    Windows-arm64) needs="Windows 11 on an ARM processor, and a host that runs as a native ARM64 app"
+        steps='1. Copy the whole LustreOpto.vst3 folder to C:\Program Files\Common Files\VST3
+2. Copy LustreOpto.clap to C:\Program Files\Common Files\CLAP
+   You only need the format your host uses. Create the folder if it is not there. Windows asks for
+   administrator permission.
+3. Restart your host and let it scan for new plugins.
+
+IF YOUR HOST DOES NOT FIND IT
+It may be an x64 or ARM64EC app. Use the Windows-x64 download instead.' ;;
     Linux-x86_64) needs="64-bit Linux (x86-64) with glibc 2.35 or later, as in Ubuntu 22.04"; steps='1. Copy the whole LustreOpto.vst3 folder to ~/.vst3
 2. Copy LustreOpto.clap to ~/.clap
    You only need the format your host uses. Create the folder if it is not there.
@@ -128,7 +138,11 @@ case $platform in
             [ "$(lipo -archs "$bundle/Contents/MacOS/LustreOpto" | tr " " "\n" | sort | xargs)" = "arm64 x86_64" ]
         done
         ditto -c -k --norsrc --noextattr --keepParent "$folder" "$output/$archive" ;;
-    Windows-x64) cmake -E tar cf "$archive" --format=zip "$name"; cp "$archive" "$output/" ;;
+    Windows-*)
+        arch=x86_64-win
+        if [ $platform = Windows-arm64 ]; then arch=arm64-win; fi
+        [ -f "$folder/LustreOpto.vst3/Contents/$arch/LustreOpto.vst3" ] || { echo "not built for $platform"; exit 1; }
+        cmake -E tar cf "$archive" --format=zip "$name"; cp "$archive" "$output/" ;;
     Linux-x86_64) tar czf "$output/$archive" "$name" ;;
 esac
 cd "$output"

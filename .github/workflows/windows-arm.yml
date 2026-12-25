@@ -1,0 +1,75 @@
+# Builds, tests, packs and validates LustreOpto for Windows on ARM, for hosts that run as native ARM64
+# apps. Apart from build.yml because the validators have no download for it: they are built here too.
+name: Windows ARM
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-11-arm
+    timeout-minutes: 40
+    steps:
+      - name: Keep line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7 # v7 reads SHA-256 repositories
+      - name: Build, test and pack
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvarsarm64.bat"
+          set "PATH=%PATH%;%ProgramFiles%\LLVM\bin"
+          where clang-cl lld-link link cmake ninja
+          clang-cl --version
+          clang-cl --version | findstr /c:"Target: aarch64" >nul || (echo clang-cl does not build for ARM & exit /b 1)
+          "%ProgramFiles%\Git\bin\bash.exe" -c "uname -s; echo target $VSCMD_ARG_TGT_ARCH; tools/release/package.sh . out"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LustreOpto-Windows-arm64
+          path: out/
+          if-no-files-found: error
+
+  validators:
+    runs-on: windows-11-arm
+    timeout-minutes: 40
+    steps:
+      - name: clap-validator 0.4.1
+        shell: cmd
+        run: |
+          rustup toolchain install 1.95.0-aarch64-pc-windows-msvc --profile minimal --no-self-update || exit /b 1
+          cargo +1.95.0-aarch64-pc-windows-msvc install --locked --root tools --git https://github.com/free-audio/clap-validator --rev 152b9823e992d782c5c1fd33bca0295478b919aa clap-validator
+      # The added line: it uses std::literals without this header, which Visual Studio 2026 no longer accepts.
+      - name: pluginval 1.0.4
+        if: always()
+        shell: bash
+        run: |
+          git clone -q --depth 1 --branch v1.0.4 --recurse-submodules --shallow-submodules https://github.com/Tracktion/pluginval pluginval
+          sed -i '1i #include <chrono>' pluginval/Source/PluginTests.h
+          cmake -S pluginval -B pv -A ARM64
+          cmake --build pv --config Release --target pluginval -j 4 -- -v:m
+          cp "$(find pv -name pluginval.exe | head -1)" tools/bin/
+          ls -l tools/bin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: validators-arm64
+          path: tools/bin/
+          if-no-files-found: error
+
+  validate:
+    needs: [package, validators]
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - name: Keep line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: LustreOpto-Windows-arm64, path: out }
+      - uses: actions/download-artifact@v8
+        with: { name: validators-arm64, path: check }
+      - shell: bash
+        run: tools/release/validate.sh check out
